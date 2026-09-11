@@ -3,9 +3,10 @@ cmake_policy(SET CMP0048 NEW)
 project(rslidar_sdk)
 
 #=======================================
-# Custom Point Type (XYZI,XYZIRT, XYZIF, XYZIRTF)
+# Custom Point Type (XYZI, XYZIRT, XYZIF, XYZIRTF, XYZIRCAEDT)
+# XYZIRCAEDT publishes Autoware PointXYZIRCAEDT PointCloud2 fields.
 #=======================================
-set(POINT_TYPE XYZI)
+set(POINT_TYPE XYZIRCAEDT)
 
 option(ENABLE_TRANSFORM "Enable transform functions" OFF)
 if(${ENABLE_TRANSFORM})
@@ -82,6 +83,8 @@ elseif(${POINT_TYPE} STREQUAL "XYZIF")
   add_definitions(-DPOINT_TYPE_XYZIF)
 elseif(${POINT_TYPE} STREQUAL "XYZIRTF")
   add_definitions(-DPOINT_TYPE_XYZIRTF)
+elseif(${POINT_TYPE} STREQUAL "XYZIRCAEDT")
+  add_definitions(-DPOINT_TYPE_XYZIRCAEDT)
 endif()
 
 message(=============================================================)
