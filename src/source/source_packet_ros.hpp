@@ -168,10 +168,8 @@ inline rslidar_msg::RslidarPacket toRosMsg(const Packet& rs_msg, const std::stri
   ros_msg.is_difop = rs_msg.is_difop;
   ros_msg.is_frame_begin = rs_msg.is_frame_begin;
 
-  for (size_t i = 0; i < rs_msg.buf_.size(); i++)
-  {
-    ros_msg.data.emplace_back(rs_msg.buf_[i]);
-  }
+  // One bulk copy instead of a per-byte emplace_back (~2.2k packets/s per lidar).
+  ros_msg.data.assign(rs_msg.buf_.begin(), rs_msg.buf_.end());
 
   return ros_msg;
 }
@@ -294,10 +292,8 @@ inline rslidar_msg::msg::RslidarPacket toRosMsg(const Packet& rs_msg, const std:
   ros_msg.is_difop = rs_msg.is_difop;
   ros_msg.is_frame_begin = rs_msg.is_frame_begin;
 
-  for (size_t i = 0; i < rs_msg.buf_.size(); i++)
-  {
-    ros_msg.data.emplace_back(rs_msg.buf_[i]);
-  }
+  // One bulk copy instead of a per-byte emplace_back (~2.2k packets/s per lidar).
+  ros_msg.data.assign(rs_msg.buf_.begin(), rs_msg.buf_.end());
 
   return ros_msg;
 }

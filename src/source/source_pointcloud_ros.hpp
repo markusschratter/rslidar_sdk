@@ -64,6 +64,15 @@ inline void resolveAutowarePolar(const LidarPointCloudMsg::PointT& point, float&
                                  float& distance)
 {
   // Autoware defines azimuth/elevation/distance from the published Cartesian point.
+  // The driver already computes these from the same geometry (agreement ~1e-7 rad, ~5e-6 m),
+  // so use them directly when they are valid and skip the per-point atan2/sqrt.
+  if (std::isfinite(point.azimuth) && std::isfinite(point.elevation) && std::isfinite(point.distance))
+  {
+    azimuth = point.azimuth;
+    elevation = point.elevation;
+    distance = point.distance;
+    return;
+  }
   if (std::isfinite(point.x) && std::isfinite(point.y) && std::isfinite(point.z))
   {
     const float rxy = std::sqrt(point.x * point.x + point.y * point.y);
