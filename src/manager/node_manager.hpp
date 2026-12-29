@@ -40,6 +40,8 @@ namespace robosense
 namespace lidar
 {
 
+class DiagnosticsRos;
+
 class NodeManager
 {
 public:
@@ -54,6 +56,8 @@ public:
 private:
 
   std::vector<Source::Ptr> sources_;
+  // Declared after sources_, so the diagnostics threads stop before their sources are destroyed.
+  std::vector<std::shared_ptr<DiagnosticsRos>> diagnostics_;
 };
 
 }  // namespace lidar

@@ -50,6 +50,9 @@ public:
   virtual void start();
   virtual void stop();
   virtual void regPacketCallback(DestinationPacket::Ptr dst);
+  virtual bool getDeviceHealth(float& temperature, bool& temp_valid, uint16_t& rpm, bool& difop_received);
+  virtual bool getDeviceInfoStrings(std::string& serial, std::string& firmware);
+  virtual bool getDeviceCounters(uint32_t& total_minutes, uint32_t& startup_times);
   virtual ~SourceDriver();
 
   SourceDriver(SourceType src_type);
@@ -75,6 +78,9 @@ protected:
 #endif
   std::thread point_cloud_process_thread_;
   bool to_exit_process_;
+  // Last motor speed / DIFOP seen (getDeviceStatus() returns the status only once per DIFOP packet).
+  uint16_t last_rpm_{0};
+  bool difop_seen_{false};
 };
 
 SourceDriver::SourceDriver(SourceType src_type)
@@ -186,6 +192,67 @@ inline void SourceDriver::stop()
 
   to_exit_process_ = true;
   point_cloud_process_thread_.join();
+}
+
+inline bool SourceDriver::getDeviceHealth(float& temperature, bool& temp_valid, uint16_t& rpm, bool& difop_received)
+{
+  if (driver_ptr_ == nullptr)
+  {
+    return false;
+  }
+  DeviceStatus status;
+  if (driver_ptr_->getDeviceStatus(status) && status.state)
+  {
+    last_rpm_ = status.rpm;
+    difop_seen_ = true;
+  }
+  temperature = 0.0f;
+  temp_valid = driver_ptr_->getTemperature(temperature);
+  rpm = last_rpm_;
+  difop_received = difop_seen_;
+  return true;
+}
+
+inline bool SourceDriver::getDeviceInfoStrings(std::string& serial, std::string& firmware)
+{
+  if (driver_ptr_ == nullptr)
+  {
+    return false;
+  }
+  DeviceInfo info;
+  if (!driver_ptr_->getDeviceInfo(info) || !info.state)
+  {
+    return false;
+  }
+  char buf[64];
+  std::string sn;
+  for (uint8_t b : info.sn)
+  {
+    std::snprintf(buf, sizeof(buf), "%02x", b);
+    sn += buf;
+  }
+  serial = sn;
+  std::snprintf(buf, sizeof(buf), "top %02x.%02x.%02x.%02x, bottom %02x.%02x.%02x.%02x",
+                info.top_ver[0], info.top_ver[1], info.top_ver[2], info.top_ver[3],
+                info.bottom_ver[0], info.bottom_ver[1], info.bottom_ver[2], info.bottom_ver[3]);
+  firmware = buf;
+  return true;
+}
+
+inline bool SourceDriver::getDeviceCounters(uint32_t& total_minutes, uint32_t& startup_times)
+{
+  if (driver_ptr_ == nullptr)
+  {
+    return false;
+  }
+  DeviceInfo info;
+  if (!driver_ptr_->getDeviceInfo(info) || !info.state)
+  {
+    return false;
+  }
+  total_minutes = info.total_minutes;
+  startup_times = info.startup_times;
+  return true;
 }
 
 inline std::shared_ptr<LidarPointCloudMsg> SourceDriver::getPointCloud(void)

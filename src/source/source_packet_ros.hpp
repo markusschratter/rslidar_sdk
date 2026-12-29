@@ -325,11 +325,7 @@ inline void DestinationPacketRos::init(const YAML::Node& config)
   size_t ros_queue_length;
   yamlRead<size_t>(config["ros"], "ros_queue_length", ros_queue_length, 100);
 
-  static int node_index = 0;
-  std::stringstream node_name;
-  node_name << "rslidar_packets_destination_" << node_index++;
-
-  node_ptr_.reset(new rclcpp::Node(node_name.str()));
+  node_ptr_.reset(new rclcpp::Node("rslidar_packets_" + frame_id_));
   pkt_pub_ = node_ptr_->create_publisher<rslidar_msg::msg::RslidarPacket>(ros_send_topic, ros_queue_length);
 }
 

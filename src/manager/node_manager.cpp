@@ -34,6 +34,9 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "source/source_driver.hpp"
 #include "source/source_pointcloud_ros.hpp"
 #include "source/source_packet_ros.hpp"
+#ifdef ROS2_FOUND
+#include "manager/diagnostics_ros.hpp"
+#endif
 
 namespace robosense
 {
@@ -131,6 +134,15 @@ void NodeManager::init(const YAML::Node& config)
       dst->init(lidar_config[i]);
       source->regPointCloudCallback(dst);
     }
+
+#ifdef ROS2_FOUND
+    bool send_diagnostics = true;
+    yamlRead<bool>(lidar_config[i]["ros"], "send_diagnostics", send_diagnostics, true);
+    if (send_diagnostics)
+    {
+      diagnostics_.emplace_back(std::make_shared<DiagnosticsRos>(source, lidar_config[i]));
+    }
+#endif
 
     sources_.emplace_back(source);
   }

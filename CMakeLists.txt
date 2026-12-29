@@ -145,6 +145,7 @@ if(rclcpp_FOUND)
   find_package(sensor_msgs REQUIRED)
   find_package(rslidar_msg REQUIRED)
   find_package(std_msgs REQUIRED)                      
+  find_package(diagnostic_msgs REQUIRED)
 
 else(rclcpp_FOUND)
   message(=============================================================)
@@ -195,7 +196,8 @@ if(rclcpp_FOUND)
     rclcpp 
     std_msgs 
     sensor_msgs 
-    rslidar_msg)
+    rslidar_msg
+    diagnostic_msgs)
 
   install(TARGETS
     rslidar_sdk_node

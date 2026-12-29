@@ -86,6 +86,25 @@ public:
   virtual void stop() {}
   virtual void regPointCloudCallback(DestinationPointCloud::Ptr dst);
   virtual void regPacketCallback(DestinationPacket::Ptr dst);
+  // Device health from the lidar: temperature [deg C] (temp_valid if known), motor speed [rpm],
+  // and whether a DIFOP packet has been received. Returns false if the source has no device.
+  virtual bool getDeviceHealth(float& temperature, bool& temp_valid, uint16_t& rpm, bool& difop_received)
+  {
+    (void)temperature; (void)temp_valid; (void)rpm; (void)difop_received;
+    return false;
+  }
+  // Operating time [min] and start-up count, from the DIFOP packet. Returns false until received.
+  virtual bool getDeviceCounters(uint32_t& total_minutes, uint32_t& startup_times)
+  {
+    (void)total_minutes; (void)startup_times;
+    return false;
+  }
+  // Serial number (hex) and firmware versions, from the DIFOP packet. Returns false until received.
+  virtual bool getDeviceInfoStrings(std::string& serial, std::string& firmware)
+  {
+    (void)serial; (void)firmware;
+    return false;
+  }
   virtual ~Source() = default;
   Source(SourceType src_type);
 

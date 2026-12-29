@@ -598,11 +598,7 @@ inline void DestinationPointCloudRos::init(const YAML::Node& config)
   size_t ros_queue_length;
   yamlRead<size_t>(config["ros"], "ros_queue_length", ros_queue_length, 100);
 
-  static int node_index = 0;
-  std::stringstream node_name;
-  node_name << "rslidar_points_destination_" << node_index++;
-
-  node_ptr_.reset(new rclcpp::Node(node_name.str()));
+  node_ptr_.reset(new rclcpp::Node("rslidar_points_" + frame_id_));
 
   // Autoware lidar/IMU nodes subscribe with SensorDataQoS (BEST_EFFORT, volatile).
   const rclcpp::QoS cloud_qos = rclcpp::SensorDataQoS().keep_last(ros_queue_length);
